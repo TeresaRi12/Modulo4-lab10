@@ -148,12 +148,12 @@ export const propertyRepository = {
   },
  ///////// Parte 1 fin
 
- //Parte2
+ //Parte2 - Cuenta cuántas propiedades hay en la base de datos.
   async count(): Promise<number> {
       return prisma.property.count();
     },
 
-    async groupByType() {
+    async groupByType() { //Agrupa por tipo de cuenta y promedio
       return prisma.property.groupBy({
         by: ['propertyType'],
         _count: {

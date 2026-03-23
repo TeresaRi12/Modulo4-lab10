@@ -119,7 +119,7 @@ export async function getAllProperties(req: Request, res: Response): Promise<voi
 //Parte2
 export async function getPropertyStats(req: Request, res: Response): Promise<void> {
   try {
-    // TOTAL
+    // Total de propiedades
     const total = await propertyRepository.count();
 
     // COUNT + AVG POR TIPO
@@ -160,6 +160,7 @@ export async function getPropertyStats(req: Request, res: Response): Promise<voi
     });
   }
 }
+//
 
 // =============================================================================
 // GET /api/properties/:id - Obtener una propiedad por ID
