@@ -23,6 +23,9 @@ import { Input } from '@/components/ui/input';
 import { EVENT_CATEGORIES, CATEGORY_LABELS, EVENT_STATUSES, STATUS_LABELS, type EventCategory } from '@/types/event';
 import { useRef, useState, useEffect } from 'react';
 import { useDebounce } from '@/hooks/use-debounce';
+//parte 1
+import { useRouter, useSearchParams } from 'next/navigation';
+//fin parte 1
 
 interface EventFiltersFormProps {
   currentFilters: {
@@ -37,6 +40,11 @@ interface EventFiltersFormProps {
  * Formulario de filtros de eventos (Client Component).
  */
 export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): React.ReactElement {
+  //parte 1
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  //fin parte 1
+  
   const formRef = useRef<HTMLFormElement>(null);
 
   // Estado local para el input de búsqueda
@@ -51,22 +59,40 @@ export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): Rea
   const hasFilters =
     currentFilters.search || currentFilters.category || currentFilters.priceMax || currentFilters.status;
 
-  // Efecto para auto-submit cuando cambia el texto debounced
+//parte 1
+    // Enviamos el formulario programaticamente
+    const updateFilters = (newFilters: Record<string, string>) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    Object.entries(newFilters).forEach(([key, value]) => {
+      if (value) {
+        params.set(key, value);
+      } else {
+        params.delete(key);
+      }
+    });
+    //parte 1
+    router.replace(`/events?${params.toString()}`);//replace en ves de push para llenar histotial del navegador
+  };
+
   useEffect(() => {
-    // Saltamos el primer render para evitar submit al cargar la página
     if (isFirstRender.current) {
       isFirstRender.current = false;
       return;
     }
 
-    // Enviamos el formulario programáticamente
-    formRef.current?.requestSubmit();
+    updateFilters({ search: debouncedSearch });
   }, [debouncedSearch]);
+  //
 
   // Handler para auto-submit de selects
+  //parte 1
   const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    e.currentTarget.form?.requestSubmit(); // Usamos evento directo para select
+    updateFilters({
+      [e.target.name]: e.target.value,
+    });
   };
+  //
 
   // Handler para input de búsqueda (actualiza estado local)
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -75,8 +101,9 @@ export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): Rea
 
   return (
     <div className="space-y-4 rounded-lg border bg-card p-4">
-      {/* Formulario con method GET */}
-      <form ref={formRef} method="GET" action="/events" className="space-y-4">
+      {/* Puedes dejar el form por accesibilidad, pero ya no depende de submit */}
+      <form ref={formRef} className="space-y-4">
+
         {/* Búsqueda */}
         <div className="flex gap-2">
           <div className="relative flex-1">
@@ -89,18 +116,32 @@ export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): Rea
               className="pl-9"
             />
           </div>
-          {/* Botón de búsqueda (opcional pero bueno para accesibilidad) */}
-          <Button type="submit">Buscar</Button>
+
+          {/* Opcional: ahora no hace submit, pero lo dejamos por UI */}
+          <Button
+            type="button"
+            onClick={() => updateFilters({ search: searchTerm })}
+          >
+            Buscar
+          </Button>
         </div>
 
-        {/* Filtros adicionales */}
+        {/* Filtros */}
         <div className="flex flex-wrap gap-4">
+
           {/* Categoría */}
+          {/* Parte 1 */}
           <select
             name="category"
-            defaultValue={currentFilters.category ?? ''}
-            onChange={handleFilterChange}
-            className="h-10 w-[180px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+            value={currentFilters.category ?? ''}
+            onChange={(e) =>
+              updateFilters({ category: e.target.value })
+            }
+            className={`h-10 w-[180px] rounded-md border px-3 py-2 text-sm ${
+              currentFilters.category
+                ? 'border-primary ring-2 ring-primary'
+                : 'border-input'
+            }`}
           >
             <option value="">Todas las categorías</option>
             {EVENT_CATEGORIES.map((cat) => (
@@ -111,11 +152,18 @@ export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): Rea
           </select>
 
           {/* Status */}
+          {/* parte 1 */}
           <select
             name="status"
-            defaultValue={currentFilters.status ?? ''}
-            onChange={handleFilterChange}
-            className="h-10 w-[180px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+            value={currentFilters.status ?? ''}
+            onChange={(e) =>
+              updateFilters({ status: e.target.value })
+            }
+            className={`h-10 w-[180px] rounded-md border px-3 py-2 text-sm ${
+              currentFilters.status
+                ? 'border-primary ring-2 ring-primary'
+                : 'border-input'
+            }`}
           >
             <option value="">Todos los estados</option>
             {EVENT_STATUSES.map((status) => (
@@ -125,12 +173,19 @@ export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): Rea
             ))}
           </select>
 
-          {/* Precio maximo */}
+          {/* Precio */}
+          {/* Parte 1 */}
           <select
             name="priceMax"
-            defaultValue={currentFilters.priceMax?.toString() ?? ''}
-            onChange={handleFilterChange}
-            className="h-10 w-[180px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+            value={currentFilters.priceMax?.toString() ?? ''}
+            onChange={(e) =>
+              updateFilters({ priceMax: e.target.value })
+            }
+            className={`h-10 w-[180px] rounded-md border px-3 py-2 text-sm ${
+              currentFilters.priceMax
+                ? 'border-primary ring-2 ring-primary'
+                : 'border-input'
+            }`}
           >
             <option value="">Cualquier precio</option>
             <option value="0">Gratis</option>
@@ -140,16 +195,20 @@ export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): Rea
             <option value="200">Hasta $200</option>
           </select>
 
-          {/* Botón limpiar */}
+          {/* Limpiar */}
           {hasFilters && (
-            <Link href="/events">
-              <Button type="button" variant="ghost" className="gap-2">
-                Limpiar filtros
-              </Button>
-            </Link>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => router.replace('/events')}
+              className="gap-2"
+            >
+              Limpiar filtros
+            </Button>
           )}
+
         </div>
       </form>
     </div>
-  );
+  ); 
 }
