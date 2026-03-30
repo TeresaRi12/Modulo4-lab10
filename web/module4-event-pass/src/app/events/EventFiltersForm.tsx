@@ -41,6 +41,7 @@ interface EventFiltersFormProps {
  */
 export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): React.ReactElement {
   //parte 1
+  //cambia el URL de forma manual
   const router = useRouter();
   const searchParams = useSearchParams();
   //fin parte 1
@@ -64,14 +65,15 @@ export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): Rea
     const updateFilters = (newFilters: Record<string, string>) => {
     const params = new URLSearchParams(searchParams.toString());
 
-    Object.entries(newFilters).forEach(([key, value]) => {
-      if (value) {
+    Object.entries(newFilters).forEach(([key, value]) => {//recorre filtros nuevos
+      if (value) {//si tiene valor lo agrega el URl si no lo elimina
         params.set(key, value);
       } else {
         params.delete(key);
       }
     });
     //parte 1
+    //cambia el URL sin recargar toda la pagina
     router.replace(`/events?${params.toString()}`);//replace en ves de push para llenar histotial del navegador
   };
 
@@ -81,13 +83,13 @@ export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): Rea
       return;
     }
 
-    updateFilters({ search: debouncedSearch });
+    updateFilters({ search: debouncedSearch });//actualiza URL 
   }, [debouncedSearch]);
   //
 
   // Handler para auto-submit de selects
   //parte 1
-  const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleFilterChange = (e: React.ChangeEvent<HTMLSelectElement>) => {//cambia el select
     updateFilters({
       [e.target.name]: e.target.value,
     });
@@ -120,7 +122,7 @@ export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): Rea
           {/* Opcional: ahora no hace submit, pero lo dejamos por UI */}
           <Button
             type="button"
-            onClick={() => updateFilters({ search: searchTerm })}
+            onClick={() => updateFilters({ search: searchTerm })}//limpiar
           >
             Buscar
           </Button>
@@ -133,9 +135,9 @@ export function EventFiltersForm({ currentFilters }: EventFiltersFormProps): Rea
           {/* Parte 1 */}
           <select
             name="category"
-            value={currentFilters.category ?? ''}
+            value={currentFilters.category ?? ''}//sirve para no perder los filtros anteriores
             onChange={(e) =>
-              updateFilters({ category: e.target.value })
+              updateFilters({ category: e.target.value })//toma las URL y los convierte en editables
             }
             className={`h-10 w-[180px] rounded-md border px-3 py-2 text-sm ${
               currentFilters.category

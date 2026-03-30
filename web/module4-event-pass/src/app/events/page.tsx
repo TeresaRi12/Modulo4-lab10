@@ -50,7 +50,7 @@ interface EventsPageProps {
  */
 export default async function EventsPage({ searchParams }: EventsPageProps): Promise<React.ReactElement> {
   // Await searchParams (Next.js 16+ async searchParams)
-  const params = await searchParams;
+  const params = await searchParams;//lee searchParams
 
   // Construimos los filtros desde searchParams
   const filters = {
@@ -61,7 +61,7 @@ export default async function EventsPage({ searchParams }: EventsPageProps): Pro
   };
 
   // Fetch de eventos con filtros
-  const events = await getEvents(filters);
+  const events = await getEvents(filters);//cumple server filtering
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -83,13 +83,14 @@ export default async function EventsPage({ searchParams }: EventsPageProps): Pro
 
       {/* Filtros */}
       <div className="mb-8">
+        {/* permite persistencia y UI activa */}
         <EventFiltersForm currentFilters={filters} />
       </div>
 
       {/* Lista de eventos */}
       <EventList
         events={events}
-        emptyMessage="No se encontraron eventos con los filtros seleccionados"
+        emptyMessage="No se encontraron eventos con los filtros seleccionados"//estado vacio
       />
     </div>
   );
